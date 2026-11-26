@@ -1,1 +1,126 @@
-
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GOCCE SMART MARGIN PRO</title>
+<style>
+*{box-sizing:border-box}
+body{background:#080808;color:white;font-family:Arial,sans-serif;margin:0;padding:16px}
+main{max-width:480px;margin:auto;background:#151515;padding:20px;border-radius:20px}
+h1{text-align:center;color:#d4af37;letter-spacing:8px;margin:10px 0}
+h3{text-align:center;color:#d4af37;font-size:15px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{color:#d4af37;font-size:14px}
+input{width:100%;padding:14px 8px;margin:8px 0;background:#292929;color:white;border:1px solid #555;border-radius:10px;font-size:20px}
+.result{background:#0c0905;border:1px solid #66552b;border-radius:15px;padding:16px;margin-top:18px}
+.line{display:flex;justify-content:space-between;gap:8px;padding:10px 0;font-size:14px}
+.line span{color:#d4af37}
+.big{font-size:32px;color:#d4af37;font-weight:bold;margin:10px 0}
+button{width:100%;padding:17px;margin-top:10px;background:#a67c16;color:white;border:0;border-radius:10px;font-size:18px;font-weight:bold}
+.secondary{background:#292929;color:#d4af37}
+hr{border:0;border-top:1px solid #55482d}
+small{color:#aaa}
+textarea{width:100%;background:#292929;color:white}
+</style>
+</head>
+<body>
+<main>
+<h1>GOCCE</h1>
+<h3>SMART MARGIN PRO 3.0</h3>
+<div class="grid">
+<label>제품 원가(위안)
+<input id="c" type="number" min="0" inputmode="decimal" placeholder="위안">
+</label>
+<label>환율
+<input id="r" type="number" min="0" value="220">
+</label>
+<label>통관비(원)
+<input id="t" type="number" min="0" value="4500">
+</label>
+<label>판매가격(원)
+<input id="p" type="number" min="0" inputmode="numeric" placeholder="판매가">
+</label>
+<label>백화점 수수료(%)
+<input id="d" type="number" min="0" max="100" value="34">
+</label>
+<label>매니저 수수료(%)
+<input id="m" type="number" min="0" max="100" value="20">
+</label>
+</div>
+<div class="result">
+<div class="line"><span>제품 원가</span><b id="yuan"></b></div>
+<div class="line"><span>환산 원가</span><b id="cost"></b></div>
+<div class="line"><span>통관비</span><b id="custom"></b></div>
+<hr>
+<div class="line"><span>최종 적용원가</span><b id="total"></b></div>
+<div class="line"><span>예상 정산금</span><b id="net"></b></div>
+<hr>
+<small>예상 잔여이익</small>
+<div class="big" id="profit"></div>
+<div class="line"><span>판매가 대비 이익률</span><b id="margin"></b></div>
+</div>
+<button onclick="calc()">마진 계산하기</button>
+<button onclick="copyResult()">계산 결과 복사</button>
+<button class="secondary" onclick="resetCalc()">신규 계산</button>
+<p id="msg"></p>
+<textarea id="manual" hidden rows="8" readonly></textarea>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const n=id=>Number($(id).value);
+const won=v=>Math.round(v).toLocaleString('ko-KR')+'원';
+let result='';
+function calc(){
+let c=n('c'),r=n('r'),t=n('t'),p=n('p'),d=n('d'),m=n('m');
+let valid=$('c').value!==''&&$('p').value!==''&&r>0&&p>0&&c>=0&&t>=0&&d>=0&&m>=0&&d+m<=100;
+let cost=c*r,total=cost+t;
+let net=p*(1-(d+m)/100)/1.1;
+let profit=net-total;
+$('yuan').textContent=c+'위안';
+$('cost').textContent=won(cost);
+$('custom').textContent=won(t);
+$('total').textContent=won(total);
+$('net').textContent=valid?won(net):'-';
+$('profit').textContent=valid?won(profit):'-';
+$('profit').style.color=valid&&profit<0?'#ff6666':'#d4af37';
+$('margin').textContent=valid?(profit/p*100).toFixed(1)+'%':'-';
+result=valid?[
+'GOCCE 원가 마진 분석',
+'제품 원가: '+c+'위안',
+'환율: '+r+'원',
+'환산 원가: '+won(cost),
+'통관비: '+won(t),
+'판매가격: '+won(p),
+'최종 원가: '+won(total),
+'예상 정산금: '+won(net),
+'예상 잔여이익: '+won(profit),
+'이익률: '+(profit/p*100).toFixed(1)+'%'
+].join('\n'):'';
+}
+async function copyResult(){
+calc();
+if(!result){$('msg').textContent='입력값을 확인하세요.';return;}
+try{
+await navigator.clipboard.writeText(result);
+$('msg').textContent='복사 완료';
+}catch(e){
+$('manual').hidden=false;
+$('manual').value=result;
+$('manual').select();
+$('msg').textContent='아래 결과를 직접 복사하세요.';
+}
+}
+function resetCalc(){
+$('c').value='';
+$('p').value='';
+$('msg').textContent='';
+$('manual').hidden=true;
+calc();
+$('c').focus();
+}
+document.querySelectorAll('input').forEach(i=>i.addEventListener('input',calc));
+calc();
+</script>
+</body>
+</html>
