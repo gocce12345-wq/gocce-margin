@@ -1,106 +1,232 @@
+
+
 <!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GOCCE SMART MARGIN PRO</title>
+<title>GO_CCE SMART MARGIN PRO 4.0</title>
 <style>
 *{box-sizing:border-box}
-body{background:#080808;color:white;font-family:Arial,sans-serif;margin:0;padding:16px}
-main{max-width:480px;margin:auto;background:#151515;padding:20px;border-radius:20px}
-h1{text-align:center;color:#d4af37;letter-spacing:8px;margin:10px 0}
-h3{text-align:center;color:#d4af37;font-size:15px}
+body{background:#080808;color:white;font-family:Arial,sans-serif;margin:0;padding:12px}
+main{max-width:520px;margin:auto;background:#151515;padding:18px;border-radius:20px}
+h1{text-align:center;color:#d4af37;letter-spacing:5px;margin:15px 0;font-size:34px}
+h3{text-align:center;color:#d4af37;font-size:13px;letter-spacing:2px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-label{color:#d4af37;font-size:14px}
-input{width:100%;padding:14px 8px;margin:8px 0;background:#292929;color:white;border:1px solid #555;border-radius:10px;font-size:20px}
-.result{background:#0c0905;border:1px solid #66552b;border-radius:15px;padding:16px;margin-top:18px}
+label{color:#d4af37;font-size:13px}
+input{width:100%;padding:13px 8px;margin:8px 0;background:#292929;color:white;border:1px solid #555;border-radius:10px;font-size:19px}
+.result{background:#0c0905;border:1px solid #66552b;border-radius:15px;padding:15px;margin-top:18px}
 .line{display:flex;justify-content:space-between;gap:8px;padding:10px 0;font-size:14px}
 .line span{color:#d4af37}
 .big{font-size:32px;color:#d4af37;font-weight:bold;margin:10px 0}
-button{width:100%;padding:17px;margin-top:10px;background:#a67c16;color:white;border:0;border-radius:10px;font-size:18px;font-weight:bold}
+button{width:100%;padding:15px;margin-top:10px;background:#a67c16;color:white;border:0;border-radius:10px;font-size:16px;font-weight:bold}
 .secondary{background:#292929;color:#d4af37}
 hr{border:0;border-top:1px solid #55482d}
 small{color:#aaa}
 textarea{width:100%;background:#292929;color:white}
+.discounts{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.discounts button{padding:12px 0;font-size:13px;background:#292929;color:#d4af37}
+.discounts button.active{background:#d4af37;color:#111}
+.sale{background:#292318;padding:15px;border-radius:10px;margin:12px 0}
+.sale strong{display:block;font-size:28px;color:#d4af37;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:12px;margin-top:12px}
+th,td{padding:12px 3px;text-align:right;border-bottom:1px solid #333}
+th{color:#d4af37}
+tr.selected{background:#302719;color:#e8c66a}
+#msg{font-size:13px;color:#d4af37}
 </style>
 </head>
 <body>
 <main>
-<h1>GOCCE</h1>
-<h3>SMART MARGIN PRO 3.0</h3>
-<div class="grid">
-<label>제품 원가(위안)
-<input id="c" type="number" min="0" inputmode="decimal" placeholder="위안">
+<h1>GO_CCE</h1>
+<h3>SMART MARGIN PRO 4.0</h3>
+<hr>
+
+<label>정상 판매가격 (원)
+<input id="p" type="number" min="1" inputmode="numeric" placeholder="359000">
 </label>
-<label>환율
+
+<label>할인율 선택</label>
+<div class="discounts">
+<button onclick="setDiscount(0)">0%</button>
+<button onclick="setDiscount(10)">10%</button>
+<button onclick="setDiscount(20)">20%</button>
+<button onclick="setDiscount(30)">30%</button>
+<button onclick="setDiscount(40)">40%</button>
+<button onclick="setDiscount(50)">50%</button>
+</div>
+
+<label>할인율 직접 입력 (%)
+<input id="discount" type="number" min="0" max="100" value="0" step="0.1">
+</label>
+
+<div class="sale">
+<small>할인 적용 실판매가</small>
+<strong id="sale">-</strong>
+</div>
+
+<div class="grid">
+<label>제품 원가 (위안)
+<input id="c" type="number" min="0" step="0.01" inputmode="decimal" placeholder="위안">
+</label>
+<label>적용 환율
 <input id="r" type="number" min="0" value="220">
 </label>
-<label>통관비(원)
+<label>통관비 (원)
 <input id="t" type="number" min="0" value="4500">
 </label>
-<label>판매가격(원)
-<input id="p" type="number" min="0" inputmode="numeric" placeholder="판매가">
-</label>
-<label>백화점 수수료(%)
+<label>백화점 수수료 (%)
 <input id="d" type="number" min="0" max="100" value="34">
 </label>
-<label>매니저 수수료(%)
+<label>매니저 수수료 (%)
 <input id="m" type="number" min="0" max="100" value="20">
 </label>
 </div>
+
 <div class="result">
-<div class="line"><span>제품 원가</span><b id="yuan"></b></div>
-<div class="line"><span>환산 원가</span><b id="cost"></b></div>
-<div class="line"><span>통관비</span><b id="custom"></b></div>
+<div class="line"><span>제품 원가</span><b id="yuan">-</b></div>
+<div class="line"><span>환산 원가</span><b id="cost">-</b></div>
+<div class="line"><span>통관비</span><b id="custom">-</b></div>
+<div class="line"><span>최종 수입원가</span><b id="total">-</b></div>
 <hr>
-<div class="line"><span>최종 적용원가</span><b id="total"></b></div>
-<div class="line"><span>예상 정산금</span><b id="net"></b></div>
+<div class="line"><span>정상 판매가</span><b id="normal">-</b></div>
+<div class="line"><span>할인 금액</span><b id="discountMoney">-</b></div>
+<div class="line"><span>실판매가</span><b id="actual">-</b></div>
+<div class="line"><span>백화점 수수료</span><b id="deptFee">-</b></div>
+<div class="line"><span>매니저 수수료</span><b id="managerFee">-</b></div>
+<div class="line"><span>수수료 차감 금액</span><b id="beforeVat">-</b></div>
+<div class="line"><span>최종 정산금 (÷1.1)</span><b id="net">-</b></div>
 <hr>
-<small>예상 잔여이익</small>
-<div class="big" id="profit"></div>
-<div class="line"><span>판매가 대비 이익률</span><b id="margin"></b></div>
+<small>최종 상품 이익금</small>
+<div class="big" id="profit">-</div>
+<small>실판매가 대비 이익률</small>
+<div class="big" id="margin">-</div>
 </div>
-<button onclick="calc()">마진 계산하기</button>
+
+<div class="result">
+<h3>할인율별 이익 비교</h3>
+<table>
+<thead>
+<tr>
+<th>할인율</th>
+<th>실판매가</th>
+<th>이익금</th>
+<th>이익률</th>
+</tr>
+</thead>
+<tbody id="compare"></tbody>
+</table>
+</div>
+
+<button onclick="calc()">이익률 계산하기</button>
 <button onclick="copyResult()">계산 결과 복사</button>
 <button class="secondary" onclick="resetCalc()">신규 계산</button>
 <p id="msg"></p>
-<textarea id="manual" hidden rows="8" readonly></textarea>
+<textarea id="manual" hidden rows="12" readonly></textarea>
+<small>상품 이익 기준 · 기타 운영비 제외</small>
 </main>
+
 <script>
 const $=id=>document.getElementById(id);
 const n=id=>Number($(id).value);
 const won=v=>Math.round(v).toLocaleString('ko-KR')+'원';
 let result='';
+
+function setDiscount(v){
+$('discount').value=v;
+calc();
+}
+
 function calc(){
-let c=n('c'),r=n('r'),t=n('t'),p=n('p'),d=n('d'),m=n('m');
-let valid=$('c').value!==''&&$('p').value!==''&&r>0&&p>0&&c>=0&&t>=0&&d>=0&&m>=0&&d+m<=100;
-let cost=c*r,total=cost+t;
-let net=p*(1-(d+m)/100)/1.1;
+let c=n('c'),r=n('r'),t=n('t');
+let p=n('p'),a=n('discount');
+let d=n('d'),m=n('m');
+
+let ids=['c','r','t','p','discount','d','m'];
+let valid=ids.every(id=>$(id).value.trim()!==''&&Number.isFinite(n(id)))
+&&r>0&&p>0&&c>=0&&t>=0
+&&a>=0&&a<=100&&d>=0&&m>=0&&d+m<=100;
+
+document.querySelectorAll('.discounts button').forEach(b=>{
+b.classList.toggle('active',parseFloat(b.textContent)===a);
+});
+
+let sale=p*(1-a/100);
+let cost=c*r;
+let total=cost+t;
+let deptFee=sale*d/100;
+let managerFee=sale*m/100;
+let beforeVat=sale-deptFee-managerFee;
+let net=beforeVat/1.1;
 let profit=net-total;
-$('yuan').textContent=c+'위안';
-$('cost').textContent=won(cost);
-$('custom').textContent=won(t);
-$('total').textContent=won(total);
-$('net').textContent=valid?won(net):'-';
-$('profit').textContent=valid?won(profit):'-';
+let margin=sale>0?(profit/sale*100).toFixed(2)+'%':'계산 불가';
+
+let values={
+yuan:c+'위안',
+cost:won(cost),
+custom:won(t),
+total:won(total),
+normal:won(p),
+discountMoney:won(p-sale),
+actual:won(sale),
+deptFee:won(deptFee),
+managerFee:won(managerFee),
+beforeVat:won(beforeVat),
+net:won(net),
+profit:won(profit),
+margin:margin
+};
+
+Object.keys(values).forEach(id=>{
+$(id).textContent=valid?values[id]:'-';
+});
+
+$('sale').textContent=p>0&&a>=0&&a<=100?won(sale):'-';
 $('profit').style.color=valid&&profit<0?'#ff6666':'#d4af37';
-$('margin').textContent=valid?(profit/p*100).toFixed(1)+'%':'-';
+$('margin').style.color=valid&&profit<0?'#ff6666':'#d4af37';
+$('compare').innerHTML='';
+$('manual').hidden=true;
+$('manual').value='';
+$('msg').textContent=valid?'':'정상가와 원가 등 입력값을 확인하세요.';
+
+if(valid){
+[0,10,20,30,40,50].forEach(v=>{
+let s=p*(1-v/100);
+let f=s*(1-(d+m)/100)/1.1-total;
+let mr=(f/s*100).toFixed(2);
+let tr=document.createElement('tr');
+if(v===a)tr.className='selected';
+[v+'%',won(s),won(f),mr+'%'].forEach((value,i)=>{
+let td=document.createElement('td');
+td.textContent=value;
+if(i>=2&&f<0)td.style.color='#ff6666';
+tr.appendChild(td);
+});
+$('compare').appendChild(tr);
+});
+}
+
 result=valid?[
-'GOCCE 원가 마진 분석',
+'GO_CCE 이익률 분석',
+'정상가: '+won(p),
+'할인율: '+a+'%',
+'실판매가: '+won(sale),
 '제품 원가: '+c+'위안',
 '환율: '+r+'원',
-'환산 원가: '+won(cost),
 '통관비: '+won(t),
-'판매가격: '+won(p),
-'최종 원가: '+won(total),
-'예상 정산금: '+won(net),
-'예상 잔여이익: '+won(profit),
-'이익률: '+(profit/p*100).toFixed(1)+'%'
+'최종 수입원가: '+won(total),
+'백화점 수수료: '+d+'%',
+'매니저 수수료: '+m+'%',
+'수수료 차감 금액: '+won(beforeVat),
+'최종 정산금(÷1.1): '+won(net),
+'최종 이익금: '+won(profit),
+'이익률: '+margin
 ].join('\n'):'';
 }
+
 async function copyResult(){
 calc();
-if(!result){$('msg').textContent='입력값을 확인하세요.';return;}
+if(!result)return;
 try{
 await navigator.clipboard.writeText(result);
 $('msg').textContent='복사 완료';
@@ -111,15 +237,20 @@ $('manual').select();
 $('msg').textContent='아래 결과를 직접 복사하세요.';
 }
 }
+
 function resetCalc(){
 $('c').value='';
 $('p').value='';
-$('msg').textContent='';
+$('discount').value=0;
 $('manual').hidden=true;
 calc();
-$('c').focus();
+$('msg').textContent='';
+$('p').focus();
 }
-document.querySelectorAll('input').forEach(i=>i.addEventListener('input',calc));
+
+document.querySelectorAll('input').forEach(i=>{
+i.addEventListener('input',calc);
+});
 calc();
 </script>
 </body>
